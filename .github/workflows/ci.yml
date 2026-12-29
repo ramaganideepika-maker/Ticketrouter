@@ -34,6 +34,17 @@ jobs:
           pip install -r requirements-serve.txt
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "pytest>=8.0" "httpx>=0.27"
+      - name: Download production model
+        run: |
+          mkdir -p release models
+          curl -L --fail \
+            "https://github.com/ramaganideepika-maker/Ticketrouter/releases/download/model-v1.0.0/ticketrouter-model-v1.zip" \
+            -o release/ticketrouter-model-v1.zip
+          unzip -o release/ticketrouter-model-v1.zip -d models
+          test -f models/config.json
+          test -f models/model.pt
+          test -f models/featurizer.json
+          test -f models/weights.npz
 
       - name: Compile backend and model code
         run: python -m compileall -q app src
